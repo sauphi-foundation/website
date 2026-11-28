@@ -32,7 +32,9 @@ Run the build before these tests. Set `CHROMIUM_PATH` to use an existing compati
 
 Astro generates static HTML and uses strict TypeScript. The shared layout holds navigation, footer, and metadata. English page content lives in `src/content/`; a localized version can add a locale-specific content directory and route prefix, then pass localized navigation and metadata into the layout. The visual system uses native CSS, a local DM Sans font, and SVG brand assets. The homepage renders its particle waves with WebGL and uses a local WebP fallback when WebGL or JavaScript is unavailable or reduced motion is preferred. The wave settings are in `particleWaveConfig` in `src/scripts/particle-waves.ts`. Build output is portable to any static host that supports clean URLs and equivalent response headers.
 
-The protocol and manifesto text is introductory draft material. Automated accessibility checks cover detectable rules and complement manual accessibility review. Lighthouse thresholds require measurement in the target deployment environment.
+The proposed founding manifesto lives in `src/content/manifesto.md`. The page and Markdown download use that file, and the file's Git history records revisions. Keep `/manifesto` as the current English edition. Future archived editions and translations can use `src/content/manifesto/<language-code>/v<version>.md` with explicit edition routes. Preserve `#article-i` through `#article-xii` when updating or translating article headings.
+
+The protocol text is introductory draft material. Automated accessibility checks cover detectable rules and complement manual accessibility review. Lighthouse thresholds require measurement in the target deployment environment.
 
 ## Cloudflare deployment
 

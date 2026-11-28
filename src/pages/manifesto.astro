@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import manifestoScript from '../scripts/manifesto.js?url&no-inline';
+import { Content, frontmatter, getHeadings } from '../content/manifesto.md';
+import '../styles/manifesto.css';
+
+const sections = getHeadings().filter(({ depth }) => depth === 2).map(({ slug, text }) => ({
+  slug,
+  text: text.replace(/^Article /u, ''),
+}));
+const repository = 'https://github.com/sauphi-foundation/website';
+const sourcePath = 'src/content/manifesto.md';
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="manifesto shell" aria-labelledby="manifesto-title">
+    <header class="manifesto-hero">
+      <img src="/brand/symbol-light.svg" alt="" width="48" height="48" />
+      <p class="eyebrow">Founding principles</p>
+      <h1 id="manifesto-title">{frontmatter.title}</h1>
+      <p class="manifesto-subtitle">{frontmatter.subtitle}</p>
+      <p class="manifesto-acronym"><strong>{frontmatter.acronym}</strong></p>
+      <p class="manifesto-status">{frontmatter.versionLine}</p>
+      <div class="manifesto-actions" role="group" aria-label="Document actions">
+        <a href="/manifesto.md" download="SAUPHI-Manifesto.md">Download Markdown</a>
+        <button type="button" data-print hidden>Print / Save as PDF</button>
+        <a href={`${repository}/blob/main/${sourcePath}`}>View source on GitHub</a>
+        <a href={`${repository}/commits/main/${sourcePath}`}>View revision history on GitHub</a>
+      </div>
+    </header>
+
+    <div class="manifesto-layout">
+      <nav class="manifesto-sidebar" aria-label="Table of contents">
+        <p>Contents</p>
+        <ul>
+          {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+        </ul>
+      </nav>
+      <details class="manifesto-contents">
+        <summary>Contents</summary>
+        <nav aria-label="Table of contents">
+          <ul>
+            {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+          </ul>
+        </nav>
+      </details>
+      <div class="manifesto-text"><Content /></div>
+    </div>
+  </article>
+</Base>
+
+<script is:inline type="module" src={manifestoScript}></script>
