@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="520" viewBox="0 0 640 520">
+  <defs>
+    <radialGradient id="light"><stop stop-color="#12384c"/><stop offset="1" stop-color="#071825"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#36667a" stroke-width="1" opacity=".32"/></pattern>
+  </defs>
+  <rect width="640" height="520" rx="14" fill="url(#light)"/>
+  <rect x="16" y="16" width="608" height="488" rx="10" fill="url(#grid)"/>
+  <path d="M192 134h250m-344 54v153m442-153v153M191 385h252" fill="none" stroke="#74e7ed" stroke-width="2" stroke-dasharray="6 9"/>
+  <g fill="#0d2b3e" stroke="#64cddd" stroke-width="1.5">
+    <rect x="44" y="87" width="150" height="102" rx="10"/><rect x="443" y="87" width="151" height="102" rx="10"/>
+    <rect x="44" y="340" width="150" height="101" rx="10"/><rect x="443" y="340" width="151" height="101" rx="10"/>
+  </g>
+  <g fill="none" stroke="#91f2ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M105 104h27v35h-27zm7 7h13m-10 21h7M502 107h31v29h-31zm6 8h19m-19 7h13m-9 7 3 3 8-8"/>
+    <path d="M102 358h35v25h-35zm0 6h35m-30 7h7m-7 6h22M505 357h26v27h-26zm6 13 5 5 9-10"/>
+  </g>
+  <g fill="#c9ebf0" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">
+    <text x="119" y="163">Identity wallet</text><text x="518" y="163">Credential issuer</text>
+    <text x="119" y="416">Application</text><text x="518" y="416">Verifier</text>
+  </g>
+  <g fill="#80cdd8" font-family="monospace" font-size="13" text-anchor="middle">
+    <text x="320" y="118">CREDENTIAL ISSUE</text><text x="320" y="370">PROOF REQUEST</text>
+    <text x="320" y="264" font-size="16" fill="#b3f8f1">SHARED RULES</text>
+    <text x="320" y="286">PEER-TO-PEER INTERACTIONS</text>
+  </g>
+</svg>

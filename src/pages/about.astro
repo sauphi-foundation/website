@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../content/about.md';
+import '../styles/about.css';
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="about shell" aria-labelledby="about-title">
+    <header class="about-hero">
+      <div>
+        <p class="eyebrow">{frontmatter.eyebrow}</p>
+        <h1 id="about-title">{frontmatter.headline}</h1>
+        <p class="about-opening">{frontmatter.opening.map((line: string) => <span>{line}</span>)}</p>
+        <p>At some point, frustration turned into a simple question:</p>
+        <p class="about-question"><strong>{frontmatter.question}</strong></p>
+        <p>SAUPHI was born from that question.</p>
+      </div>
+      <img src="/images/about/one-account-too-many.svg" width="680" height="560" alt="Overlapping account forms, passwords and verification emails give way to a human silhouette surrounded by open space." />
+    </header>
+    <div class="about-story"><Content /></div>
+  </article>
+</Base>

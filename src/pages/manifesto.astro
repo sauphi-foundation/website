@@ -8,8 +8,6 @@ const sections = getHeadings().filter(({ depth }) => depth === 2).map(({ slug, t
   slug,
   text: text.replace(/^Article /u, ''),
 }));
-const repository = 'https://github.com/sauphi-foundation/website';
-const sourcePath = 'src/content/manifesto.md';
 ---
 <Base title={frontmatter.title} description={frontmatter.description}>
   <article class="manifesto shell" aria-labelledby="manifesto-title">
@@ -23,8 +21,6 @@ const sourcePath = 'src/content/manifesto.md';
       <div class="manifesto-actions" role="group" aria-label="Document actions">
         <a href="/manifesto.md" download="SAUPHI-Manifesto.md">Download Markdown</a>
         <button type="button" data-print hidden>Print / Save as PDF</button>
-        <a href={`${repository}/blob/main/${sourcePath}`}>View source on GitHub</a>
-        <a href={`${repository}/commits/main/${sourcePath}`}>View revision history on GitHub</a>
       </div>
     </header>
 

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../content/protocol.md';
+import '../styles/protocol.css';
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="protocol shell" aria-labelledby="protocol-title">
+    <header class="protocol-hero">
+      <p class="eyebrow">{frontmatter.eyebrow}</p>
+      <h1 id="protocol-title">{frontmatter.headline}</h1>
+      <p class="protocol-lead">{frontmatter.lead}</p>
+      <p>{frontmatter.introduction}</p>
+      <p class="protocol-motto">One human. Many identities. No master.</p>
+      <p class="protocol-status">{frontmatter.status}</p>
+    </header>
+    <Content />
+  </article>
+</Base>
