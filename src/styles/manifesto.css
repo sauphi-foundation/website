@@ -1,0 +1,91 @@
+.manifesto {
+  --reading-width: 50rem;
+  padding-block: clamp(3.5rem, 8vw, 8rem);
+}
+
+.manifesto-hero, .manifesto-layout {
+  max-width: var(--reading-width);
+  margin-inline: auto;
+}
+
+.manifesto-hero img { display: block; margin-bottom: 1.5rem; }
+.manifesto-hero .eyebrow { color: var(--cyan); font-size: .75rem; }
+.manifesto-subtitle { margin-bottom: .5rem; font-size: clamp(1.2rem, 2.2vw, 1.65rem); font-weight: 650; }
+.manifesto-acronym { color: var(--muted); font-size: 1.08rem; }
+.manifesto-status { color: var(--cyan); font-size: .9rem; }
+
+.manifesto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem 1.4rem;
+  margin-top: 2rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  font-size: .9rem;
+}
+
+.manifesto-actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.manifesto-actions button:hover { color: var(--cyan); }
+.manifesto-actions :is(a, button) { text-decoration: underline; text-underline-offset: .2em; }
+.manifesto-layout { margin-top: clamp(2rem, 5vw, 4rem); }
+.manifesto-sidebar { display: none; }
+.manifesto-contents { margin-bottom: 2.5rem; }
+.manifesto-contents summary { padding-block: .5rem; cursor: pointer; color: var(--cyan); }
+.manifesto-layout nav ul { list-style: none; padding: 0; margin: .5rem 0 0; }
+.manifesto-layout nav a { display: block; padding-block: .35rem; color: var(--muted); }
+.manifesto-layout nav a:hover, .manifesto-layout nav a[aria-current] { color: var(--cyan); }
+.manifesto-layout nav a[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
+.manifesto-text { font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.75; }
+.manifesto-text h2 { margin: 3rem 0 .75rem; font-size: clamp(1.4rem, 2vw, 1.85rem); line-height: 1.25; scroll-margin-top: 2rem; }
+.manifesto-text h2:first-child { margin-top: 0; }
+.manifesto-numeral { color: var(--cyan); }
+.manifesto-stewardship { margin-top: 2rem; font-weight: 700; }
+.manifesto-text hr { border: 0; border-top: 1px solid var(--line); margin-block: 3rem 2rem; }
+.manifesto-closing strong { font-size: 1.25em; }
+.manifesto-closing p { margin-block: .5em; }
+
+@media (min-width: 75rem) {
+  .manifesto-hero, .manifesto-layout { max-width: 68rem; }
+  .manifesto-hero { padding-inline-start: 18rem; }
+  .manifesto-layout { display: grid; grid-template-columns: 15rem minmax(0, var(--reading-width)); gap: 3rem; }
+  .manifesto-contents { display: none; }
+  .manifesto-sidebar {
+    display: block;
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+    max-height: calc(100vh - 4rem);
+    overflow: auto;
+    padding: .35rem .45rem;
+    font-size: .9rem;
+  }
+  .manifesto-sidebar p { margin: 0; font-weight: 700; }
+}
+
+@media print {
+  @page { margin: 20mm; }
+
+  html:has(.manifesto), body:has(.manifesto) { background: #fff; color: #000; }
+  body:has(.manifesto) > :is(.site-header, .site-footer, .skip-link),
+  .manifesto :is(.manifesto-actions, .manifesto-sidebar, .manifesto-contents, .eyebrow, img) { display: none; }
+  .manifesto, .manifesto-hero, .manifesto-layout { display: block; max-width: none; padding: 0; }
+  .manifesto { font-family: Georgia, serif; }
+  .manifesto h1 { font-size: 24pt; }
+  .manifesto-subtitle, .manifesto-acronym, .manifesto-status { color: inherit; font-size: 11pt; }
+  .manifesto-text { font-size: 11pt; line-height: 1.45; }
+  .manifesto-text h2 { font-size: 14pt; margin-top: 1.4rem; }
+  .manifesto h1, .manifesto-text :is(h2, h3, h4) { break-after: avoid; }
+  .manifesto-text p { margin-block: .75em; orphans: 3; widows: 3; }
+  .manifesto-stewardship { break-after: avoid; }
+  .manifesto-numeral { color: inherit; }
+  .manifesto-text hr { border-color: #000; margin-block: 1.4rem 1rem; break-after: avoid; }
+  .manifesto-closing { break-inside: avoid; }
+}

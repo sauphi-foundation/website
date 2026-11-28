@@ -6,7 +6,7 @@ interface PageMetadata { title: string; description: string; status?: string }
 
 export function getStaticPaths() {
   const modules = import.meta.glob<MarkdownInstance<PageMetadata>>('../content/*.md', { eager: true });
-  return Object.entries(modules).map(([path, page]) => ({
+  return Object.entries(modules).filter(([path]) => !path.endsWith('/manifesto.md')).map(([path, page]) => ({
     params: { page: path.split('/').at(-1)?.replace(/\.md$/, '') },
     props: { page },
   }));
