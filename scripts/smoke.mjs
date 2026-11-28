@@ -8,11 +8,11 @@ const port = process.argv.includes('--cloudflare') ? '4330' : '4329';
 const origin = 'http://127.0.0.1:' + port;
 const cloudflare = process.argv.includes('--cloudflare');
 const capture = process.argv.includes('--screenshots');
-const executable = cloudflare ? 'wrangler' : 'astro';
+const executable = cloudflare ? 'wrangler/bin/wrangler.js' : 'astro/bin/astro.mjs';
 const args = cloudflare
   ? ['dev', '--local', '--ip', '127.0.0.1', '--port', port]
   : ['preview', '--ignore-lock', '--host', '127.0.0.1', '--port', port];
-const server = spawn(process.execPath, [`node_modules/.bin/${executable}`, ...args], {
+const server = spawn(process.execPath, [`node_modules/${executable}`, ...args], {
   stdio: 'inherit',
   env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', WRANGLER_SEND_METRICS: 'false' },
 });
@@ -40,7 +40,11 @@ try {
     assert.equal(response.status(), 200, route);
     assert.equal(await page.locator('h1').count(), 1, route);
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://sauphi.org' + route);
-    assert.equal(await page.locator('script').count(), 0, route);
+    assert.equal(await page.locator('script').count(), route === '/' ? 1 : 0, route);
+    if (route === '/') {
+      assert.match(await page.locator('script[type="module"]').getAttribute('src'), /^\/_astro\//);
+      await page.locator('canvas[data-state="fallback"]').waitFor({ state: 'attached' });
+    }
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://sauphi.org/brand/social.png');
     for (const href of await page.locator('a[href^="/"]').evaluateAll((anchors) => anchors.map((link) => link.getAttribute('href')))) {
       links.add(href);
@@ -48,6 +52,7 @@ try {
     if (cloudflare) {
       const headers = response.headers();
       assert.match(headers['content-security-policy'], /frame-ancestors 'none'/);
+      assert.match(headers['content-security-policy'], /script-src 'self'/);
       assert.equal(headers['x-content-type-options'], 'nosniff');
       assert.equal(headers['x-frame-options'], 'DENY');
       assert.equal(headers['referrer-policy'], 'no-referrer');

@@ -4,5 +4,5 @@ export default defineConfig({
   site: 'https://sauphi.org',
   output: 'static',
   trailingSlash: 'never',
-  build: { inlineStylesheets: 'never' },
+  build: { inlineStylesheets: 'never', assetsInlineLimit: 0 },
 });

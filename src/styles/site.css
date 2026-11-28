@@ -42,7 +42,10 @@ h1 span { color: var(--cyan); }
 .button.primary { background: var(--cyan); border-color: var(--cyan); color: var(--navy); }
 .button.primary:hover { background: #a2f0fc; }
 .hero-art { position: absolute; z-index: -1; inset: -85px calc(-1 * var(--gutter)) 0 38%; pointer-events: none; }
-.hero-art::before { content: ''; position: absolute; inset: 0; background: url('/images/particle-waves.webp') center 52% / cover no-repeat; mask-image: linear-gradient(90deg, transparent 0%, #000 33%), linear-gradient(180deg, transparent 1%, #000 27%, #000 72%, transparent 100%); mask-composite: intersect; opacity: .89; }
+.particle-waves { position: absolute; inset: 0; mask-image: linear-gradient(90deg, transparent 0%, #000 33%), linear-gradient(180deg, transparent 1%, #000 27%, #000 72%, transparent 100%); mask-composite: intersect; opacity: .89; }
+.particle-waves canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
+.particle-waves canvas[data-state='active'] { visibility: visible; }
+.particle-waves:has(canvas[data-state='fallback'])::after, .particle-waves-fallback { content: ''; position: absolute; inset: 0; background: url('/images/particle-waves.webp') center 52% / cover no-repeat; }
 .hero-emblem { position: relative; width: min(88%, 700px); margin: clamp(4.8rem, 8.4vh, 6rem) auto 0; display: grid; place-items: center; transform: translateX(-5%); }
 .hero-emblem svg { width: clamp(250px, 19.8vw, 375px); height: auto; animation: illuminate 8s ease-in-out 1; }
 .hero-emblem img { width: clamp(195px, 20vw, 345px); height: auto; margin-top: .2rem; }
@@ -82,7 +85,8 @@ h1 span { color: var(--cyan); }
   .hero { display: flex; flex-direction: column; min-height: 0; }
   .hero-copy { padding-top: 2.55rem; width: 100%; }
   .hero-art { position: relative; inset: auto; align-self: stretch; margin-inline: calc(-1 * var(--gutter)); min-height: 345px; margin-top: .8rem; }
-  .hero-art::before { mask-image: linear-gradient(180deg, transparent, #000 30%, #000 62%, transparent); background-position: center 55%; }
+  .particle-waves { mask-image: linear-gradient(180deg, transparent, #000 30%, #000 62%, transparent); }
+  .particle-waves:has(canvas[data-state='fallback'])::after, .particle-waves-fallback { background-position: center 55%; }
   .hero-emblem { margin-top: 0; transform: none; }
   .hero-emblem svg { width: clamp(200px, 44vw, 255px); }
   .hero-emblem img { width: 178px; }

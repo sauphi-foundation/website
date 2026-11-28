@@ -30,7 +30,7 @@ Run the build before these tests. Set `CHROMIUM_PATH` to use an existing compati
 
 ## Architecture
 
-Astro generates static HTML and uses strict TypeScript. The shared layout holds navigation, footer, and metadata. English page content lives in `src/content/`; a localized version can add a locale-specific content directory and route prefix, then pass localized navigation and metadata into the layout. The visual system uses native CSS, a local DM Sans font, SVG brand assets, and a compressed WebP wave layer with a separate SVG emblem. The homepage works with JavaScript disabled. Build output is portable to any static host that supports clean URLs and equivalent response headers.
+Astro generates static HTML and uses strict TypeScript. The shared layout holds navigation, footer, and metadata. English page content lives in `src/content/`; a localized version can add a locale-specific content directory and route prefix, then pass localized navigation and metadata into the layout. The visual system uses native CSS, a local DM Sans font, and SVG brand assets. The homepage renders its particle waves with WebGL and uses a local WebP fallback when WebGL or JavaScript is unavailable or reduced motion is preferred. The wave settings are in `particleWaveConfig` in `src/scripts/particle-waves.ts`. Build output is portable to any static host that supports clean URLs and equivalent response headers.
 
 The protocol and manifesto text is introductory draft material. Automated accessibility checks cover detectable rules and complement manual accessibility review. Lighthouse thresholds require measurement in the target deployment environment.
 

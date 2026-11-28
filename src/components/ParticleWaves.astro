@@ -1,0 +1,12 @@
+<div class="particle-waves">
+  <canvas data-particle-waves></canvas>
+  <noscript><div class="particle-waves-fallback"></div></noscript>
+</div>
+
+<script>
+  import { mountParticleWaves } from '../scripts/particle-waves';
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-particle-waves]')) {
+    mountParticleWaves(canvas);
+  }
+</script>
