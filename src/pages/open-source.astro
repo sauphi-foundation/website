@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../content/open-source.md';
+import '../styles/open-source.css';
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="open-source shell" aria-labelledby="open-source-title">
+    <header>
+      <p class="eyebrow">{frontmatter.eyebrow}</p>
+      <h1 id="open-source-title">{frontmatter.headline}</h1>
+      <p class="open-source-lead">{frontmatter.lead}</p>
+    </header>
+    <Content />
+  </article>
+</Base>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../content/developers.md';
+import '../styles/developers.css';
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="developers shell" aria-labelledby="developers-title">
+    <header class="developers-hero">
+      <div>
+        <p class="eyebrow">{frontmatter.eyebrow}</p>
+        <h1 id="developers-title">{frontmatter.headline}</h1>
+        <p class="developers-lead">{frontmatter.lead}</p>
+        {frontmatter.introduction.map((paragraph: string) => <p>{paragraph}</p>)}
+        <p class="developers-status">{frontmatter.status}</p>
+      </div>
+      <figure>
+        <img src="/images/developers/interoperability.svg" width="640" height="520" alt="An application, wallet, issuer and verifier exchange information directly in a network without a central operator." />
+        <figcaption>Conceptual illustration of independent participants using shared protocol rules.</figcaption>
+      </figure>
+    </header>
+    <div class="developers-content"><Content /></div>
+  </article>
+</Base>

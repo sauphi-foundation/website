@@ -16,7 +16,7 @@ const server = spawn(process.execPath, [`node_modules/${executable}`, ...args], 
   stdio: 'inherit',
   env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', WRANGLER_SEND_METRICS: 'false' },
 });
-const routes = ['/', '/protocol', '/manifesto', '/developers', '/use-cases', '/about', '/privacy'];
+const routes = ['/', '/protocol', '/manifesto', '/developers', '/use-cases', '/about', '/privacy', '/open-source'];
 const requests = new Set();
 let browser;
 
@@ -39,17 +39,74 @@ try {
     if (!response.ok() && response.status() >= 400) requests.add('Failed resource ' + response.url());
   });
   const links = new Set();
+  let manifestoReferences = [];
+  const useCaseIds = ['online-shopping', 'age-verification', 'digital-services', 'professional-qualifications', 'residency', 'healthcare', 'financial-services', 'online-communities', 'data-breaches', 'identity-recovery'];
   for (const route of routes) {
     const response = await page.goto(origin + route, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200, route);
     assert.equal(await page.locator('h1').count(), 1, route);
+    assert.equal(await page.locator('a[href*="github.com" i]').count(), 0, route);
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://sauphi.org' + route);
+    for (const name of ['Main navigation', 'Footer navigation']) {
+      const openSource = page.getByRole('navigation', { name }).getByRole('link', { name: 'Open Source' });
+      assert.equal(await openSource.getAttribute('href'), '/open-source');
+    }
     assert.equal(await page.locator('script').count(), ['/', '/manifesto'].includes(route) ? 1 : 0, route);
     if (route === '/' || route === '/manifesto') {
       assert.match(await page.locator('script[type="module"]').getAttribute('src'), /^\/_astro\//);
     }
     if (route === '/') {
       await page.locator('canvas[data-state="fallback"]').waitFor({ state: 'attached' });
+    }
+    if (route === '/protocol') {
+      manifestoReferences = await page.locator('.protocol a[href^="/manifesto#"]').evaluateAll((anchors) => [...new Set(anchors.map(({ hash }) => hash.slice(1)))].sort());
+    }
+    if (route === '/developers') {
+      const developer = page.locator('.developers');
+      assert(await developer.getByRole('heading', { name: "Don't build another identity provider." }).isVisible());
+      assert.equal(await developer.locator('.developers-architecture li').count(), 4);
+      assert.equal(await developer.locator('.developers-research li').count(), 10);
+      assert.equal(await developer.locator('.developers-roadmap li').count(), 8);
+      assert.equal(await developer.locator('.developer-proof li').count(), 5);
+      assert.equal(await developer.locator('pre code').count(), 3);
+      assert.match(await developer.locator('pre code').first().textContent(), /operator: ">="/);
+      assert.equal(await developer.locator('.developer-code [style]').count(), 0);
+      assert.equal(await developer.locator('.developer-consent').evaluate((consent) => getComputedStyle(consent).animationName), 'none');
+      assert.equal(await page.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'Developers' }).getAttribute('aria-current'), 'page');
+    }
+    if (route === '/about') {
+      assert(await page.getByRole('heading', { name: 'It started with one account too many.' }).isVisible());
+      assert.equal(await page.locator('.about-questions li').count(), 7);
+      assert.deepEqual(await page.locator('.about-acronym dt').allTextContents(), ['S', 'A', 'U', 'P', 'H', 'I']);
+      const illustrations = page.locator('.about img');
+      assert.equal(await illustrations.count(), 2);
+      assert(await illustrations.evaluateAll(async (images) => {
+        for (const image of images) image.loading = 'eager';
+        await Promise.all(images.map((image) => image.decode()));
+        return images.every((image) => image.alt.trim() && image.naturalWidth);
+      }));
+      for (const [name, href] of [['Founding Manifesto', '/manifesto'], ['Protocol', '/protocol'], ['Open Source', '/open-source'], ['Use Cases', '/use-cases']]) {
+        assert.equal(await page.locator('.about').getByRole('link', { name, exact: true }).getAttribute('href'), href);
+      }
+      assert.equal(await page.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'About' }).getAttribute('aria-current'), 'page');
+    }
+    if (route === '/use-cases') {
+      const jumpLinks = page.getByRole('navigation', { name: 'Jump to a use case' }).getByRole('link');
+      assert.deepEqual(await jumpLinks.evaluateAll((anchors) => anchors.map(({ hash }) => hash)), useCaseIds.map((id) => `#${id}`));
+      assert.deepEqual(await page.locator('.case h2').evaluateAll((headings) => headings.map(({ id }) => id)), useCaseIds);
+      const illustrations = page.locator('.case-figure img');
+      assert.deepEqual(await illustrations.evaluateAll((images) => images.map((image) => image.getAttribute('src'))), useCaseIds.map((id) => `/images/use-cases/${id}.svg`));
+      assert(await illustrations.evaluateAll((images) => images.every(({ alt }) => alt.trim())));
+      for (const id of useCaseIds) {
+        const illustration = await fetch(origin + `/images/use-cases/${id}.svg`);
+        assert.equal(illustration.status, 200);
+        assert.match(illustration.headers.get('content-type'), /image\/svg\+xml/);
+      }
+      const demo = page.locator('.cases-demo');
+      await demo.getByText('Online purchase', { exact: true }).click();
+      assert.equal(await demo.locator('details[open] summary').textContent(), 'Online purchase');
+      assert(await demo.getByText('Payment confirmed', { exact: true }).isVisible());
+      assert(await page.locator('.case-motion').evaluateAll((elements) => elements.every((element) => getComputedStyle(element).display === 'none')));
     }
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://sauphi.org/brand/social.png');
     for (const href of await page.locator('a[href^="/"]').evaluateAll((anchors) => anchors.map((link) => link.getAttribute('href')))) {
@@ -86,6 +143,7 @@ try {
   const sections = ['preamble', ...'i ii iii iv v vi vii viii ix x xi xii'.split(' ').map((number) => `article-${number}`), 'our-commitment'];
   assert.deepEqual(await page.locator('.manifesto-text h2').evaluateAll((headings) => headings.map(({ id }) => id)), sections);
   assert.deepEqual(await page.locator('.manifesto-sidebar a').evaluateAll((anchors) => anchors.map(({ hash }) => hash)), sections.map((id) => `#${id}`));
+  assert.deepEqual(manifestoReferences, sections.slice(1, -1).sort());
   const article = page.locator('.manifesto-sidebar a[href="#article-ii"]');
   await article.focus();
   await page.keyboard.press('Enter');
@@ -127,8 +185,53 @@ try {
       await noScript.screenshot({ path: 'docs/screenshots/mobile.jpg', fullPage: true, quality: 89 });
     }
   }
-  await noScript.getByRole('link', { name: 'Explore the protocol' }).click();
-  assert.equal(new URL(noScript.url()).pathname, '/protocol');
+  await Promise.all([noScript.waitForURL(origin + '/protocol'), noScript.getByRole('link', { name: 'Explore the protocol' }).click()]);
+  await noScript.setViewportSize({ width: 320, height: 844 });
+  assert(await noScript.getByRole('heading', { name: 'Identity is not an account.' }).isVisible());
+  assert(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Protocol overflow at 320px');
+  assert.equal(await noScript.locator('.protocol figure').count(), 3);
+  assert.equal(await noScript.locator('.protocol-comparison').count(), 4);
+  assert.equal(await noScript.locator('.protocol-roadmap > li').count(), 5);
+  const recoveryArticle = noScript.getByRole('link', { name: 'Article VIII', exact: true });
+  await recoveryArticle.focus();
+  await Promise.all([noScript.waitForURL(origin + '/manifesto#article-viii'), noScript.keyboard.press('Enter')]);
+  assert(await noScript.locator('#article-viii').isVisible());
+  const openSourceNav = noScript.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Open Source' });
+  await openSourceNav.focus();
+  await Promise.all([noScript.waitForURL(origin + '/open-source'), noScript.keyboard.press('Enter')]);
+  assert.equal(await openSourceNav.getAttribute('aria-current'), 'page');
+  assert(await noScript.getByRole('heading', { name: 'Built in the open.' }).isVisible());
+  assert(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await noScript.locator('.open-source-roadmap dt').count(), 7);
+  assert.equal(await noScript.getByRole('link', { name: 'Read the manifesto' }).getAttribute('href'), '/manifesto');
+  assert.equal(await noScript.getByRole('link', { name: 'Explore the protocol' }).getAttribute('href'), '/protocol');
+  await Promise.all([noScript.waitForURL(origin + '/protocol'), noScript.getByRole('link', { name: 'Explore the protocol' }).click()]);
+  await Promise.all([noScript.waitForURL(origin + '/open-source'), noScript.getByRole('link', { name: 'Explore Open Source' }).click()]);
+  const useCasesNav = noScript.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Use Cases' });
+  await Promise.all([noScript.waitForURL(origin + '/use-cases'), useCasesNav.click()]);
+  assert(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Use Cases overflow at 320px');
+  const recoveryJump = noScript.getByRole('navigation', { name: 'Jump to a use case' }).getByRole('link', { name: 'Identity recovery' });
+  await recoveryJump.focus();
+  await Promise.all([noScript.waitForURL(origin + '/use-cases#identity-recovery'), noScript.keyboard.press('Enter')]);
+  assert.equal(await noScript.locator(':focus').getAttribute('id'), 'identity-recovery');
+  const residencyDemo = noScript.locator('.cases-demo summary').filter({ hasText: 'Residency verification' });
+  await residencyDemo.focus();
+  await noScript.keyboard.press('Enter');
+  assert(await noScript.getByText('Québec, Canada: residency requirement satisfied', { exact: true }).isVisible());
+  const aboutNav = noScript.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' });
+  await aboutNav.focus();
+  await Promise.all([noScript.waitForURL(origin + '/about'), noScript.keyboard.press('Enter')]);
+  assert.equal(await aboutNav.getAttribute('aria-current'), 'page');
+  assert(await noScript.getByRole('heading', { name: 'It started with one account too many.' }).isVisible());
+  assert(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'About overflow at 320px');
+  await Promise.all([noScript.waitForURL(origin + '/manifesto'), noScript.getByRole('link', { name: 'Read the manifesto' }).click()]);
+  const developersNav = noScript.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Developers' });
+  await developersNav.focus();
+  await Promise.all([noScript.waitForURL(origin + '/developers'), noScript.keyboard.press('Enter')]);
+  assert.equal(await developersNav.getAttribute('aria-current'), 'page');
+  assert(await noScript.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Developers overflow at 320px');
+  assert(await noScript.getByText('Conceptual API examples. No SDK, API, wire format or protocol specification is currently available.').isVisible());
+  await Promise.all([noScript.waitForURL(origin + '/protocol'), noScript.locator('.developers').getByRole('link', { name: 'Explore the protocol' }).click()]);
   for (const width of [320, 390, 760, 1671]) {
     await noScript.setViewportSize({ width, height: 844 });
     await noScript.goto(origin + '/manifesto', { waitUntil: 'networkidle' });
@@ -146,6 +249,7 @@ try {
   assert.equal(new URL(noScript.url()).hash, '#article-xii');
   assert.equal(await noScript.locator(':focus').getAttribute('id'), 'article-xii');
   assert.deepEqual(await page.context().cookies(), []);
+  assert.deepEqual(await noScript.context().cookies(), []);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
   assert.deepEqual([...requests].filter((url) => !url.startsWith(origin + '/')), []);
   assert.deepEqual(cspErrors, []);

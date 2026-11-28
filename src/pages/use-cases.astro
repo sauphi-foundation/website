@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { frontmatter } from '../content/use-cases.md';
+import '../styles/use-cases.css';
+
+interface Scenario {
+  id: string;
+  label: string;
+  navLabel?: string;
+  title: string;
+  situation: string;
+  todayHeading?: string;
+  today: string[];
+  objective: string[];
+  caveat?: string;
+  benefit?: string;
+  takeaway: string;
+  alt: string;
+  proof?: [string, string][];
+  articles: string[];
+}
+
+const scenarios: Scenario[] = frontmatter.scenarios;
+const demonstrations = [
+  { label: 'Age verification', requested: ['Name: Avery Example', 'Date of birth: 14 March 1997', 'Document number: EX-0000'], sufficient: ['Age 18 or older: requirement satisfied'] },
+  { label: 'Online purchase', requested: ['Email: avery@example.invalid', 'Phone number', 'Password', 'Delivery address: 12 Sample Lane'], sufficient: ['Payment confirmed', 'Delivery address: 12 Sample Lane, for this shipment'] },
+  { label: 'Residency verification', requested: ['Street address: 12 Sample Lane', 'Utility bill', 'Copy of identity document'], sufficient: ['Québec, Canada: residency requirement satisfied'] },
+];
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <div class="use-cases shell">
+    <header class="use-cases-hero">
+      <p class="eyebrow">{frontmatter.eyebrow}</p>
+      <h1>{frontmatter.headline}</h1>
+      {frontmatter.introduction.map((paragraph: string) => <p class="cases-intro">{paragraph}</p>)}
+      <p class="cases-status">{frontmatter.status}</p>
+    </header>
+
+    <nav class="cases-navigation" aria-label="Jump to a use case">
+      <ul role="list">
+        {scenarios.map((scenario, index) => (
+          <li><a href={`#${scenario.id}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{scenario.navLabel ?? scenario.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="cases-editorial">
+      {scenarios.map((scenario, index) => (
+        <section class="case" aria-labelledby={scenario.id}>
+          <header class="case-heading">
+            <p class="case-category">{String(index + 1).padStart(2, '0')} <span>{scenario.label}</span></p>
+            <h2 id={scenario.id} tabindex="-1">{scenario.title}</h2>
+            <p>{scenario.situation}</p>
+          </header>
+
+          <figure class:list={['case-figure', `case-figure-${scenario.id}`]}>
+            <div class="case-visual">
+              <img src={`/images/use-cases/${scenario.id}.svg`} width="600" height="380" alt={scenario.alt} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+              <span class="case-motion" aria-hidden="true"></span>
+            </div>
+            {scenario.proof && <dl class="case-proof">{scenario.proof.map(([field, value]) => <div><dt>{field}</dt><dd>{value}</dd></div>)}</dl>}
+            <figcaption>Conceptual illustration · Protocol under development</figcaption>
+          </figure>
+
+          <div class="case-explanation">
+            <div class="case-comparison">
+              <div>
+                <h3>Today</h3>
+                <p>{scenario.todayHeading ?? 'May be requested today'}</p>
+                <ul>{scenario.today.map((item) => <li>{item}</li>)}</ul>
+              </div>
+              <div>
+                <h3>With SAUPHI</h3>
+                <p>Design objective</p>
+                <ul>{scenario.objective.map((item) => <li>{item}</li>)}</ul>
+              </div>
+            </div>
+            {scenario.caveat && <p class="case-caveat">{scenario.caveat}</p>}
+            {scenario.benefit && <p class="case-benefit">{scenario.benefit}</p>}
+            <p class="case-takeaway">{scenario.takeaway}</p>
+            <div class="case-articles" aria-label="Related manifesto articles" role="group">
+              {scenario.articles.map((article) => <a href={`/manifesto#article-${article}`}>Article {article.toUpperCase()}</a>)}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section class="cases-demo" aria-labelledby="disclosure-demo">
+      <h2 id="disclosure-demo">How much do they really need to know?</h2>
+      <p>Choose a scenario to compare what a service may request with what could be sufficient for that purpose.</p>
+      <p class="cases-status">Conceptual simulation — no real credentials or cryptographic proofs are generated.</p>
+      {demonstrations.map(({ label, requested, sufficient }, index) => (
+        <details name="disclosure" open={index === 0}>
+          <summary>{label}</summary>
+          <div class="case-comparison">
+            <div><h3>Commonly requested today</h3><ul>{requested.map((item) => <li>{item}</li>)}</ul></div>
+            <div><h3>Potentially sufficient</h3><ul>{sufficient.map((item) => <li>{item}</li>)}</ul></div>
+          </div>
+        </details>
+      ))}
+    </section>
+
+    <footer class="cases-closing">
+      <h2>The information never collected is the information never exposed by that collection.</h2>
+      <p>SAUPHI should be measured by how much unnecessary information individuals no longer need to disclose.</p>
+      <p class="cases-closing-pair"><span>Fewer accounts. Fewer copies. Fewer opportunities for surveillance.</span><span>More control. More freedom. More human sovereignty.</span></p>
+      <div class="actions">
+        <a class="button primary" href="/protocol">Explore the protocol <Icon name="arrow" /></a>
+        <a class="button secondary" href="/manifesto">Read the manifesto</a>
+      </div>
+      <p class="cases-declaration">Your identity. Nobody else's business.</p>
+    </footer>
+  </div>
+</Base>

@@ -1,0 +1,37 @@
+.about { max-width: 1520px; padding-block: clamp(3.5rem, 7vw, 7rem); line-height: 1.7; color: var(--muted); }
+.about :is(h1, h2, h3, strong) { color: var(--paper); }
+.about .eyebrow { color: var(--cyan); font-size: .75rem; letter-spacing: .16em; }
+.about-hero { display: grid; align-items: center; gap: 1.5rem clamp(2rem, 5vw, 5rem); font-size: clamp(1rem, 1.35vw, 1.15rem); }
+.about-hero h1 { max-width: 16ch; text-wrap: balance; }
+.about-hero img { width: 100%; height: auto; border-radius: .65rem; }
+.about-opening { display: grid; gap: .12rem; margin-block: 1.4rem; }
+.about-question { max-width: 34ch; font-size: clamp(1.15rem, 2.2vw, 1.6rem); line-height: 1.4; }
+.about-story { max-width: 48rem; margin-inline: auto; font-size: clamp(1rem, 1.4vw, 1.15rem); }
+.about-story h2 { margin: clamp(3rem, 7vw, 5.25rem) 0 1.15rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.18; letter-spacing: -.025em; text-wrap: balance; }
+.about-story h3 { margin: 1.55rem 0 .25rem; font-size: 1.1em; }
+.about-story h3 + p { margin-top: 0; }
+.about-story ul { padding-inline-start: 1.3rem; }
+.about-story li::marker, .about-story a:not(.button) { color: var(--cyan); }
+.about-story .about-questions { list-style: none; padding: 0; margin-block: 1.75rem; }
+.about-questions li { padding-block: .85rem; border-top: 1px solid var(--line); color: var(--paper); font-size: clamp(1.05rem, 2vw, 1.4rem); line-height: 1.45; }
+.about-questions li:last-child { border-bottom: 1px solid var(--line); }
+.about-acronym { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+.about-acronym dt { color: var(--cyan); font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 750; line-height: 1.1; }
+.about-acronym dd { margin: .25rem 0 0; font-size: .9rem; }
+.about-network { margin: 1.7rem 0; }
+.about-network img { width: 100%; height: auto; border-radius: .65rem; }
+.about-network figcaption { margin-top: .5rem; font-size: .85rem; }
+.about-measures { display: grid; gap: .75rem 2rem; }
+.about-measures ul { margin-block: .4rem; }
+.about-closing { margin-top: clamp(3.5rem, 8vw, 7rem); padding-block: clamp(2rem, 5vw, 4rem); border-top: 1px solid var(--line); }
+.about-declaration { font-size: clamp(1.45rem, 3.25vw, 2.4rem); line-height: 1.22; letter-spacing: -.025em; }
+.about-closing .actions { color: var(--paper); }
+
+@media (min-width: 43rem) {
+  .about-acronym { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .about-measures { grid-template-columns: 1.4fr 1fr; }
+}
+
+@media (min-width: 60rem) {
+  .about-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
