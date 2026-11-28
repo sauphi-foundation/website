@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroArt from '../components/HeroArt.astro';
+import Icon from '../components/Icon.astro';
+
+const description = 'SAUPHI is an open, decentralized identity protocol designed to put individuals in control of their digital identities.';
+const principles = [
+  { name: 'shield', lines: ['Privacy', 'by Design'] },
+  { name: 'layers', lines: ['One Human,', 'Many Identities'] },
+  { name: 'devices', lines: ['Portable &', 'Interoperable'] },
+  { name: 'code', lines: ['Open &', 'Transparent'] },
+  { name: 'nodes', lines: ['No Central', 'Authority'] },
+] as const;
+---
+<Base title="Home" description={description}>
+  <div class="home">
+    <div class="hero shell">
+      <div class="hero-copy">
+        <p class="eyebrow">Open · Private · Self-Sovereign</p>
+        <h1>Your identity.<br /><span>Nobody else's business.</span></h1>
+        <p class="intro">{description} Share only what is necessary, prove only what is required, and remain in control of who you are.</p>
+        <div class="actions">
+          <a class="button primary" href="/protocol">Explore the protocol <Icon name="arrow" /></a>
+          <a class="button secondary" href="/manifesto">Read the manifesto</a>
+        </div>
+      </div>
+      <HeroArt />
+    </div>
+    <div class="principles-strip shell">
+      <ul class="principles" aria-label="Core principles">
+        {principles.map(({name, lines}) => <li><Icon name={name} /><span>{lines[0]}<br />{lines[1]}</span></li>)}
+      </ul>
+      <section class="privacy-commitment" aria-labelledby="privacy-title">
+        <Icon name="privacy" />
+        <div>
+          <h2 id="privacy-title"><a href="/privacy">Privacy commitment</a></h2>
+          <p>No tracking or profiling. No advertising cookies. No account required.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

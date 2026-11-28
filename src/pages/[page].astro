@@ -1,0 +1,24 @@
+---
+import type { MarkdownInstance } from 'astro';
+import Base from '../layouts/Base.astro';
+
+interface PageMetadata { title: string; description: string; status?: string }
+
+export function getStaticPaths() {
+  const modules = import.meta.glob<MarkdownInstance<PageMetadata>>('../content/*.md', { eager: true });
+  return Object.entries(modules).map(([path, page]) => ({
+    params: { page: path.split('/').at(-1)?.replace(/\.md$/, '') },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { frontmatter, Content } = page;
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="article">
+    {frontmatter.status && <p class="eyebrow status">{frontmatter.status}</p>}
+    <h1>{frontmatter.title}</h1>
+    <Content />
+  </article>
+</Base>

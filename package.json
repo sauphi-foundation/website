@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.0",
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1",
+    "typescript": "6.0.3",
+    "wrangler": "4.169.0"
+  },
+  "name": "sauphi-website",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node scripts/smoke.mjs",
+    "deploy": "wrangler deploy"
+  }
+}
